@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { getArchiveView } from "@/lib/data";
-import { formatDateLong, MONTH_SHORT } from "@/lib/dates";
+import { formatDateLong, isUndatedYear, MONTH_SHORT, yearLabel } from "@/lib/dates";
 
 export const metadata = {
   title: "Archive",
@@ -44,34 +44,43 @@ async function ArchiveScreen() {
           <section key={year.year} className="surface p-3.5 sm:p-4" aria-labelledby={`year-${year.year}`}>
             <div className="flex flex-wrap items-baseline gap-2">
               <h2 id={`year-${year.year}`} className="display text-xl text-ink">
-                {year.year}
+                {yearLabel(year.year)}
               </h2>
               <span className="text-xs text-ink-faint">
                 {year.count.toLocaleString("en-US")} {year.count === 1 ? "lyric" : "lyrics"}
               </span>
             </div>
-            <div className="mt-2 grid grid-cols-3 gap-1.5 sm:grid-cols-6 lg:grid-cols-12">
-              {year.months.map((month) => {
-                const label = MONTH_SHORT[month.month - 1];
-                const active = month.count > 0;
-                return (
-                  <Link
-                    key={month.month}
-                    href={`/?y=${year.year}&m=${month.month}`}
-                    className={
-                      active
-                        ? "flex flex-col items-center rounded-lg border border-line bg-paper px-2 py-1.5 text-[0.8125rem] font-medium text-ink transition-colors hover:border-gold hover:bg-parchment-deep"
-                        : "flex flex-col items-center rounded-lg border border-transparent px-2 py-1.5 text-[0.8125rem] font-medium text-ink-faint transition-colors hover:bg-parchment-deep"
-                    }
-                  >
-                    {label}
-                    <span className="text-[0.625rem] font-normal text-ink-faint">
-                      {active ? month.count : "—"}
-                    </span>
-                  </Link>
-                );
-              })}
-            </div>
+            {isUndatedYear(year.year) ? (
+              <p className="mt-2 text-xs text-ink-faint">
+                Lyrics whose source workbooks carried no date at all.{" "}
+                <Link className="link" href={`/?y=${year.year}`}>
+                  Open the undated collection
+                </Link>
+              </p>
+            ) : (
+              <div className="mt-2 grid grid-cols-3 gap-1.5 sm:grid-cols-6 lg:grid-cols-12">
+                {year.months.map((month) => {
+                  const label = MONTH_SHORT[month.month - 1];
+                  const active = month.count > 0;
+                  return (
+                    <Link
+                      key={month.month}
+                      href={`/?y=${year.year}&m=${month.month}`}
+                      className={
+                        active
+                          ? "flex flex-col items-center rounded-lg border border-line bg-paper px-2 py-1.5 text-[0.8125rem] font-medium text-ink transition-colors hover:border-gold hover:bg-parchment-deep"
+                          : "flex flex-col items-center rounded-lg border border-transparent px-2 py-1.5 text-[0.8125rem] font-medium text-ink-faint transition-colors hover:bg-parchment-deep"
+                      }
+                    >
+                      {label}
+                      <span className="text-[0.625rem] font-normal text-ink-faint">
+                        {active ? month.count : "—"}
+                      </span>
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
           </section>
         ))}
       </div>

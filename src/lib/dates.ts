@@ -124,6 +124,40 @@ export function buildMonthGrid(year: number, month: number): CalendarCell[] {
   return cells;
 }
 
+/**
+ * Sentinel year for lyrics whose source carried no date at all.
+ * 9999 is deliberately not a real archive year, so it reads as "undated"
+ * rather than inventing a date for the lyric.
+ */
+export const UNDATED_YEAR = 9999;
+
+/** "2026" — or "Undated" for the sentinel year. */
+export function yearLabel(year: number): string {
+  return year === UNDATED_YEAR ? "Undated" : String(year);
+}
+
+export function isUndatedYear(year: number): boolean {
+  return year === UNDATED_YEAR;
+}
+
+/**
+ * How to show a lyric's date. Never prints a fabricated day:
+ * an exact day shows as "Mon, 5 Jan 2026", a month-only source as
+ * "April 2013 · day not known", and a dateless source as "Date unknown".
+ */
+export function entryDateLabel(entry: { date: string; datePrecision?: string }): string {
+  const parts = parseIsoDate(entry.date);
+  if (!parts) return entry.date;
+  if (parts.year === UNDATED_YEAR) return "Date unknown";
+  if (entry.datePrecision === "day") return formatDateMedium(entry.date);
+  return `${MONTH_NAMES[parts.month - 1]} ${parts.year} · day not known`;
+}
+
+/** Same idea for a bare date string. */
+export function dateLabel(iso: string, precision: "day" | "unknown" = "day"): string {
+  return entryDateLabel({ date: iso, datePrecision: precision });
+}
+
 /** "2026-01-05 09:12 UTC" — deterministic on server and client. */
 export function formatTimestamp(iso: string): string {
   const date = new Date(iso);

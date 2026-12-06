@@ -109,7 +109,12 @@ export function validateDraft(input: unknown): ValidationResult {
     fieldErrors.date = "Pick a real date (YYYY-MM-DD).";
   } else {
     const year = Number(date.slice(0, 4));
-    if (year < 1900 || year > 2100) fieldErrors.date = "The year must be between 1900 and 2100.";
+    // 9999 is the sentinel year for lyrics whose source carried no date, so it
+    // must stay editable (the user can replace it with a real date).
+    const sentinel = year === 9999;
+    if (!sentinel && (year < 1900 || year > 2100)) {
+      fieldErrors.date = "The year must be between 1900 and 2100.";
+    }
   }
 
   const title = (typeof value.title === "string" ? value.title : "").replace(/\s+/g, " ").trim();

@@ -52,8 +52,8 @@ npm run build
 npm start
 ```
 
-The repository already contains the imported archive (`data/lyrics/*.json`, 2,919 lyrics across
-23 years), so it works as soon as it is installed.
+The repository already contains the imported archive (`data/lyrics/*.json`, 3,168 lyrics across
+26 years plus an undated collection), so it works as soon as it is installed.
 
 ---
 
@@ -105,9 +105,10 @@ it did in its sheet, including the transliteration and English columns.
 
 ## Importing from the spreadsheets
 
-The importer reads the year folders (`1953, 2002, 2006 … 2026`) and, inside each, only these
-workbook names: `Jan.xlsx` … `Dec.xlsx` and `Jan (1).xlsx` … `Dec (1).xlsx`.
-`OtherYears.xlsx` and every other file is ignored on purpose.
+The monthly archive is read from the year folders (`1953, 2002, 2006 … 2026`), only from
+`Jan.xlsx` … `Dec.xlsx` and `Jan (1).xlsx` … `Dec (1).xlsx`. Twelve more workbooks are imported
+separately by `scripts/extract_extra.py`: the ten `<year>/OtherYears.xlsx`, `Ganesh Songs - Date not
+known.xlsx` and `Govinda Namalu.xlsx`.
 
 ```bash
 # 1. read the workbooks into an intermediate bundle (needs Python + openpyxl)
@@ -135,10 +136,14 @@ original `.xlsx` files.
 | `5`, `05`, `07A` | day of the workbook's month, label from the letter |
 | `3(1)`, `15(1)` | day of the month, label `(1)` → `P1` |
 | `Sheet1`, `Sheet10` | no day: kept, marked `date?`, filed on the 1st of the workbook's month |
+| `2011-03-07`, `2012-01-14 (2)` | ISO dates used by the `OtherYears.xlsx` tabs; `(n)` becomes `Pn` |
+| `2008-09`, `2013-04` | year and month only: kept on the 1st, marked `date?` |
+| `01`, `V01`, `Sheet11` | no date at all: kept in the **undated collection**, never given a date |
 | `31` inside a 30-day month | stored on the last day of the month, with a note on the lyric |
 
-45 tabs were exact duplicates of another tab on the same date and were merged; each merged copy is
-listed under “Also in” on the lyric page. One 2026 workbook embeds 36 decorative images — they are
+46 tabs were exact duplicates of another tab on the same date and were merged; each merged copy is
+listed under “Also in” on the lyric page. Eight tabs carried no date whatsoever — they live in the
+undated collection (`data/lyrics/9999.json`) and no date is invented for them. One 2026 workbook embeds 36 decorative images — they are
 not lyrics, but the lyric pages still mention them so nothing is silently dropped.
 
 Run `npm run extract` after adding new spreadsheets, then `npm run import`.

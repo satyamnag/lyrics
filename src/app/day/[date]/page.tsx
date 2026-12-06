@@ -7,7 +7,7 @@ import { LyricTable } from "@/components/lyric-table";
 import { ReadOnlyChip, ReadOnlyNotice } from "@/components/read-only-notice";
 import { canonicalSiteUrl, readOnlyReason } from "@/lib/config";
 import { getDayView } from "@/lib/data";
-import { formatDateMedium, isIsoDate, parseIsoDate, toIsoDate } from "@/lib/dates";
+import { dateLabel, formatDateMedium, isIsoDate, parseIsoDate, toIsoDate, UNDATED_YEAR } from "@/lib/dates";
 import { variantIsMeaningful } from "@/lib/text";
 
 type Params = Promise<{ date: string }>;
@@ -31,6 +31,14 @@ async function DayScreen({ params }: { params: Params }) {
   const parts = parseIsoDate(date);
   const monthHref = parts ? `/?y=${parts.year}&m=${parts.month}` : "/";
   const monthLabel = parts ? `${parts.year}-${String(parts.month).padStart(2, "0")}` : "";
+  // A day whose tabs carried no date must not be shown as an exact day.
+  const everyUndated = view.entries.length > 0 && view.entries.every((item) => item.datePrecision !== "day");
+  const headline = date.startsWith(String(UNDATED_YEAR))
+    ? { eyebrow: "No date in the source", title: "Undated lyrics" }
+    : everyUndated
+      ? { eyebrow: "Lyrics written in", title: dateLabel(date, "unknown") }
+      : { eyebrow: "Lyrics written on", title: formatDateMedium(date) };
+
   const readOnly = readOnlyReason();
   const canonicalUrl = canonicalSiteUrl();
 
@@ -50,8 +58,8 @@ async function DayScreen({ params }: { params: Params }) {
 
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="eyebrow">Lyrics written on</p>
-          <h1 className="display text-3xl text-ink sm:text-4xl">{formatDateMedium(date)}</h1>
+          <p className="eyebrow">{headline.eyebrow}</p>
+          <h1 className="display text-3xl text-ink sm:text-4xl">{headline.title}</h1>
           <p className="mt-1 text-sm text-ink-soft">
             {view.entries.length === 0
               ? "Nothing archived for this date yet."

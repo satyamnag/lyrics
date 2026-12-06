@@ -9,7 +9,7 @@ import { LyricColumns } from "@/components/lyric-columns";
 import { ReadOnlyNotice } from "@/components/read-only-notice";
 import { canonicalSiteUrl, readOnlyReason } from "@/lib/config";
 import { getHistoryFor, getLyricView } from "@/lib/data";
-import { formatDateMedium, formatTimestamp, parseIsoDate } from "@/lib/dates";
+import { entryDateLabel, formatTimestamp, parseIsoDate } from "@/lib/dates";
 import { entryCharCount, variantIsMeaningful } from "@/lib/text";
 
 type Params = Promise<{ id: string }>;
@@ -49,7 +49,7 @@ async function LyricScreen({ params }: { params: Params }) {
         </Link>
         <span aria-hidden="true">/</span>
         <Link className="link" href={`/day/${entry.date}`}>
-          {formatDateMedium(entry.date)}
+          {entryDateLabel(entry)}
         </Link>
         <span aria-hidden="true">/</span>
         <span className="font-medium text-ink-soft">lyric</span>
@@ -58,7 +58,7 @@ async function LyricScreen({ params }: { params: Params }) {
       <header className="space-y-2">
         <div className="flex flex-wrap items-center gap-2">
           <Link href={`/day/${entry.date}`} className="chip">
-            {formatDateMedium(entry.date)}
+            {entryDateLabel(entry)}
           </Link>
           {variantIsMeaningful(entry.variant) ? <span className="chip">label {entry.variant}</span> : null}
           {entry.datePrecision !== "day" ? <span className="chip chip-warn">date uncertain</span> : null}
@@ -119,7 +119,8 @@ async function LyricScreen({ params }: { params: Params }) {
         <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[10rem_minmax(0,1fr)]">
           <dt className="text-ink-faint">Date</dt>
           <dd className="text-ink">
-            {entry.date} · {lines} {lines === 1 ? "line" : "lines"} · {entryCharCount(entry).toLocaleString("en-US")}{" "}
+            {entryDateLabel(entry)} · {lines} {lines === 1 ? "line" : "lines"} ·{" "}
+            {entryCharCount(entry).toLocaleString("en-US")}{" "}
             characters
           </dd>
 
@@ -181,7 +182,7 @@ async function LyricScreen({ params }: { params: Params }) {
       {view.sameDay.length > 0 ? (
         <section className="surface p-4 sm:p-5" aria-labelledby="sameday-heading">
           <h2 id="sameday-heading" className="eyebrow mb-2">
-            Also written on {formatDateMedium(entry.date)}
+            Also written on {entryDateLabel(entry)}
           </h2>
           <ul className="space-y-1">
             {view.sameDay.map((other) => (

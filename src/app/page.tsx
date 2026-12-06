@@ -3,8 +3,8 @@ import { Suspense } from "react";
 
 import { CalendarGrid } from "@/components/calendar-grid";
 import { MonthSwitcher } from "@/components/month-switcher";
-import { getCalendarView } from "@/lib/data";
-import { formatDateLong, formatMonthLong } from "@/lib/dates";
+import { getCalendarView, type CalendarView } from "@/lib/data";
+import { formatDateLong, formatMonthLong, isUndatedYear, yearLabel } from "@/lib/dates";
 
 export const metadata = {
   title: "Calendar",
@@ -49,6 +49,10 @@ async function CalendarScreen({ searchParams }: { searchParams: SearchParams }) 
     );
   }
 
+  if (isUndatedYear(view.year)) {
+    return <UndatedPanel view={view} />;
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -58,7 +62,7 @@ async function CalendarScreen({ searchParams }: { searchParams: SearchParams }) 
         </div>
         <div className="flex flex-wrap items-center gap-2 text-sm text-ink-soft">
           <span className="chip">
-            {view.yearTotal.toLocaleString("en-US")} in {view.year}
+            {view.yearTotal.toLocaleString("en-US")} in {yearLabel(view.year)}
           </span>
           <span className="chip">{view.monthTotal.toLocaleString("en-US")} in this month</span>
           <Link href={`/day/${view.today}`} className="btn btn-sm">
@@ -123,6 +127,64 @@ async function CalendarScreen({ searchParams }: { searchParams: SearchParams }) 
           </ul>
         </section>
       ) : null}
+    </div>
+  );
+}
+
+function UndatedPanel({ view }: { view: CalendarView }) {
+  const entries = view.undated;
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="eyebrow">No date in the source</p>
+          <h1 className="display text-3xl text-ink sm:text-4xl">Undated lyrics</h1>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 text-sm text-ink-soft">
+          <span className="chip">{entries.length} lyrics without a date</span>
+          <Link href="/" className="btn btn-sm">
+            Back to the calendar
+          </Link>
+        </div>
+      </div>
+
+      <section className="surface p-4 sm:p-5">
+        <p className="text-sm leading-relaxed text-ink-soft">
+          These lyrics come from workbooks whose tabs carried no date at all — “Ganesh Songs - Date not
+          known.xlsx” and “Govinda Namalu.xlsx”. No date has been invented for them: they are kept here
+          as their own group, with the workbook and tab they came from shown on each lyric.
+        </p>
+      </section>
+
+      <section className="surface p-4 sm:p-5" aria-labelledby="undated-list">
+        <h2 id="undated-list" className="eyebrow mb-3">
+          All {entries.length} undated lyrics
+        </h2>
+        <ol className="grid gap-1.5 sm:grid-cols-2">
+          {entries.map((entry) => (
+            <li key={entry.id}>
+              <Link
+                href={`/lyrics/${entry.id}`}
+                className="flex items-baseline gap-2 rounded-lg border border-transparent px-2 py-1.5 text-sm transition-colors hover:border-line hover:bg-parchment-deep/60"
+              >
+                <span className="chip chip-warn px-1 py-0 text-[0.625rem]">no date</span>
+                <span className="telugu truncate text-ink">{entry.title || "(untitled)"}</span>
+                {entry.source ? (
+                  <span className="ml-auto shrink-0 text-[0.6875rem] text-ink-faint">
+                    {entry.source.file} · {entry.source.sheet}
+                  </span>
+                ) : null}
+              </Link>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <p className="text-xs text-ink-faint">
+        Know when one of these was written? Open it, choose a real date and save — the edit key is
+        described on the About page.
+      </p>
     </div>
   );
 }

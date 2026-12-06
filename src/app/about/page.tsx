@@ -44,7 +44,11 @@ async function AboutScreen() {
           read, searched and copied by date.
         </p>
         <ul className="ml-4 list-disc space-y-1">
-          <li>228 workbooks read (1953, 2002, 2006–2026), 2,964 tabs in total.</li>
+          <li>
+            240 workbooks read — 228 monthly workbooks (1953, 2002, 2006–2026), the ten
+            <code className="rounded bg-parchment-deep px-1 py-0.5 text-xs">OtherYears.xlsx</code>, and two
+            collections — 3,214 tabs in total.
+          </li>
           <li>
             {view.total.toLocaleString("en-US")} lyrics archived
             {view.earliest && view.latest
@@ -52,14 +56,23 @@ async function AboutScreen() {
               : ""}
             .
           </li>
-          <li>45 tabs were byte-for-byte copies of another tab on the same date, so they were merged.</li>
+          <li>46 tabs were byte-for-byte copies of another tab on the same date, so they were merged.</li>
           <li>
-            14 tabs carried no date in their name (for example “Sheet1”); they are kept, marked{" "}
-            <span className="chip chip-warn">date?</span>, and filed on the first of their month.
+            14 tabs of the monthly workbooks carried no day in their name (for example “Sheet1”); they
+            are kept, marked <span className="chip chip-warn">date?</span>, and filed on the first of
+            their month. Three more tabs gave only a month (<code className="rounded bg-parchment-deep px-1 py-0.5 text-xs">2008-09</code>)
+            and are marked the same way.
           </li>
           <li>
-            Two tabs were named “31” in a 30-day month (September 2009, November 2010) and are stored on the 30th; the
-            note is shown on the lyric itself.
+            Eight tabs carried no date at all (“Ganesh Songs - Date not known.xlsx”, “Govinda Namalu.xlsx”).
+            They are kept in an <strong className="text-ink">undated collection</strong> — no date is invented
+            for them — and each one names the workbook and tab it came from.
+          </li>
+          <li>
+            Two tabs were named “31” in a 30-day month (September 2009, November 2010) and one was named
+            <code className="rounded bg-parchment-deep px-1 py-0.5 text-xs">2013-04-00</code>; each is stored on the
+            last day of its month, marked <span className="chip chip-warn">date?</span>, with the note shown on the
+            lyric itself.
           </li>
           <li>
             Text is stored exactly as it appears in the sheet, in the same rows and columns, including the Telugu,
@@ -71,7 +84,7 @@ async function AboutScreen() {
           </li>
         </ul>
         <p className="text-xs text-ink-faint">
-          “OtherYears.xlsx” workbooks and every file outside the listed years were deliberately ignored.
+          The source spreadsheets are only ever opened read-only; nothing in this project writes to them.
         </p>
       </section>
 

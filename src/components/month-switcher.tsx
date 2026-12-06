@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 
-import { MONTH_SHORT, formatMonthLong, parseIsoDate, shiftMonth } from "@/lib/dates";
+import { MONTH_SHORT, formatMonthLong, parseIsoDate, shiftMonth, yearLabel } from "@/lib/dates";
 
 interface MonthSwitcherProps {
   year: number;
@@ -77,7 +77,7 @@ export function MonthSwitcher({ year, month, years, monthCounts, today }: MonthS
           >
             {yearOptions.map((option) => (
               <option key={option} value={option}>
-                {option}
+                {yearLabel(option)}
               </option>
             ))}
           </select>

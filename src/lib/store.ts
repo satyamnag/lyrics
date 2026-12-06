@@ -22,7 +22,7 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 
-import { yearFromLyricId } from "./dates";
+import { UNDATED_YEAR, yearFromLyricId } from "./dates";
 import { deriveTitleFromRows } from "./text";
 import type { HistoryItem, LyricDraft, LyricRecord, YearFile } from "./types";
 
@@ -194,7 +194,12 @@ export async function listYears(): Promise<number[]> {
   for (const [year, cached] of yearCache) {
     if (cached.file.entries.length > 0) years.add(year);
   }
-  return Array.from(years).sort((a, b) => b - a);
+  // Newest first, with the undated sentinel always last.
+  return Array.from(years).sort((a, b) => {
+    if (a === UNDATED_YEAR) return 1;
+    if (b === UNDATED_YEAR) return -1;
+    return b - a;
+  });
 }
 
 export async function listEntriesForYear(year: number): Promise<LyricRecord[]> {

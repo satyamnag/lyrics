@@ -212,6 +212,7 @@ export async function getArchiveView(): Promise<ArchiveView> {
 export interface SearchHit {
   id: string;
   date: string;
+  datePrecision: LyricRecord["datePrecision"];
   title: string;
   titleEn: string;
   variant: string;
@@ -283,6 +284,7 @@ export async function searchLyrics(rawQuery: string, yearFilter?: number, limit 
         hits.push({
           id: entry.id,
           date: entry.date,
+          datePrecision: entry.datePrecision,
           title: entry.title,
           titleEn: entry.titleEn,
           variant: entry.variant,
