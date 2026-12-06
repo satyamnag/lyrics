@@ -52,3 +52,23 @@ export function readOnlyHelp(): string {
     "persistent disk — then every edit is written to data/lyrics and snapshotted in data/history."
   );
 }
+
+/**
+ * Public address of the writable copy of the archive.
+ *
+ * A read-only deployment (for example the Vercel mirror) uses this to send
+ * visitors to the site where they can actually add and edit lyrics. Set
+ * `LYRICS_CANONICAL_URL` to e.g. `http://203.0.113.10`. Only http(s) URLs are
+ * accepted, so a bad value can never inject another scheme into the page.
+ */
+export function canonicalSiteUrl(): string | null {
+  const raw = (process.env.LYRICS_CANONICAL_URL ?? "").trim();
+  if (raw === "") return null;
+  try {
+    const url = new URL(raw);
+    if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+    return url.toString().replace(/\/+$/, "");
+  } catch {
+    return null;
+  }
+}

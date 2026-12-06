@@ -3,7 +3,7 @@ import { Suspense } from "react";
 
 import { UnlockForm } from "@/components/unlock-form";
 import { canEdit, editingIsProtected } from "@/lib/auth";
-import { readOnlyReason } from "@/lib/config";
+import { canonicalSiteUrl, readOnlyReason } from "@/lib/config";
 import { getArchiveView } from "@/lib/data";
 import { formatDateLong } from "@/lib/dates";
 
@@ -26,6 +26,7 @@ async function AboutScreen() {
   const protectedEditing = editingIsProtected();
   const unlocked = await canEdit();
   const readOnly = readOnlyReason();
+  const canonicalUrl = canonicalSiteUrl();
 
   return (
     <div className="space-y-5">
@@ -86,6 +87,16 @@ async function AboutScreen() {
             <>
               <strong className="text-ink">This deployment is read-only.</strong> {readOnly} You can browse, search
               and copy everything, but not add or edit lyrics here.
+              {canonicalUrl ? (
+                <>
+                  {" "}
+                  Use{" "}
+                  <a className="link font-semibold" href={canonicalUrl}>
+                    {canonicalUrl}
+                  </a>{" "}
+                  for the up-to-date copy where editing works.
+                </>
+              ) : null}
             </>
           ) : (
             <>

@@ -3,7 +3,7 @@ import { Suspense } from "react";
 
 import { LyricEditor } from "@/components/lyric-editor";
 import { ReadOnlyNotice } from "@/components/read-only-notice";
-import { isReadOnly, readOnlyReason } from "@/lib/config";
+import { canonicalSiteUrl, isReadOnly, readOnlyReason } from "@/lib/config";
 import { getYearOptions } from "@/lib/data";
 import { formatDateMedium, isIsoDate, todayIso } from "@/lib/dates";
 import type { LyricDraft } from "@/lib/types";
@@ -65,7 +65,7 @@ async function NewScreen({ searchParams }: { searchParams: SearchParams }) {
       </header>
 
       {isReadOnly() ? (
-        <ReadOnlyNotice reason={readOnlyReason()} />
+        <ReadOnlyNotice reason={readOnlyReason()} canonicalUrl={canonicalSiteUrl()} />
       ) : (
         <LyricEditor mode="create" initial={initial} backHref={`/day/${date}`} />
       )}

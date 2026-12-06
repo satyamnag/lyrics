@@ -1,0 +1,32 @@
+{
+ "savedAt": "2026-12-06T11:54:35.922Z",
+ "reason": "update",
+ "entry": {
+  "id": "2026-02-10--C",
+  "date": "2026-02-10",
+  "year": 2026,
+  "month": 2,
+  "day": 10,
+  "datePrecision": "day",
+  "dateNote": "",
+  "variant": "C",
+  "title": "Browser test lyric",
+  "titleEn": "browser test",
+  "columns": 2,
+  "rows": [
+   [
+    "First line of the browser test",
+    "first line in english"
+   ],
+   [
+    "Second line of the browser test"
+   ]
+  ],
+  "order": 2,
+  "origin": "user",
+  "source": null,
+  "createdAt": "2026-12-06T11:54:32.658Z",
+  "updatedAt": "2026-12-06T11:54:32.658Z",
+  "rev": 1
+ }
+}

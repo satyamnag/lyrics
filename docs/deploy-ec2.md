@@ -14,7 +14,25 @@ editing and deleting lyrics all work, with version history and daily backups.
 
 > The instance has **no Elastic IP**, so stopping and starting it changes the public address.
 > To keep a stable address, allocate an Elastic IP in the EC2 console and associate it with the
-> instance (the deploy credentials could not do this).
+> instance (the deploy credentials could not do this: they were granted create-only permissions
+> and no address permissions).
+>
+> After associating the Elastic IP: update the address here and in `README.md`, and set
+> `LYRICS_CANONICAL_URL` on the Vercel project so the read-only mirror points at this host.
+
+## Making this the canonical address
+
+1. **EC2 → Elastic IPs → Allocate Elastic IP address** (ap-south-1), then **Actions → Associate**
+   with `i-06f4fc607771e6cce`. The instance keeps running; only its public address changes.
+2. Point everything at the new address:
+   - `LYRICS_CANONICAL_URL` on Vercel (Project → Settings → Environment Variables) → every page of
+     the mirror then links here, and redeploy the mirror.
+   - the repository homepage (`gh repo edit satyamnag/lyrics --homepage <url>`).
+   - the address in `README.md` and in this file.
+3. Verify: `curl -s -o /dev/null -w '%{http_code}' http://<elastic-ip>/api/years` → `200`.
+
+Elastic IPs are billed as public IPv4 addresses whether or not they are attached, so keep exactly
+one and associate it.
 
 ## What is installed
 

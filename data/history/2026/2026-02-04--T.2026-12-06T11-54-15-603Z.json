@@ -1,0 +1,28 @@
+{
+ "savedAt": "2026-12-06T11:54:15.603Z",
+ "reason": "delete",
+ "entry": {
+  "id": "2026-02-04--T",
+  "date": "2026-02-04",
+  "year": 2026,
+  "month": 2,
+  "day": 4,
+  "datePrecision": "day",
+  "dateNote": "",
+  "variant": "T",
+  "title": "moved lyric",
+  "titleEn": "",
+  "columns": 1,
+  "rows": [
+   [
+    "moved day"
+   ]
+  ],
+  "order": 1,
+  "origin": "user",
+  "source": null,
+  "createdAt": "2026-12-06T11:54:15.256Z",
+  "updatedAt": "2026-12-06T11:54:15.522Z",
+  "rev": 3
+ }
+}

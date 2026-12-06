@@ -214,6 +214,7 @@ Useful knobs:
 | `LYRICS_DATA_DIR` | read/write the archive from another folder (default `./data`) |
 | `LYRICS_EDIT_TOKEN` | require this key before any write (default: open editing) |
 | `LYRICS_READ_ONLY` | `1` disables every write; `0` forces writes on; unset = auto (see below) |
+| `LYRICS_CANONICAL_URL` | address of the writable copy; a read-only deployment links to it |
 | `PORT` | port for `next start` |
 
 If you outgrow flat files, the only file to replace is `src/lib/store.ts`: it exposes
@@ -233,6 +234,9 @@ switches itself to **read-only**:
 
 `outputFileTracingIncludes` in `next.config.ts` ships `data/**/*.json` with the functions, so the
 reads are reliable on a serverless host as well.
+
+Set **`LYRICS_CANONICAL_URL`** on a read-only deployment and every page tells visitors where the
+writable copy lives — that is how the Vercel mirror points people at the host that can edit.
 
 If you need editing on Vercel, the storage layer has to move to durable storage (for example
 [Vercel Blob](https://vercel.com/docs/vercel-blob) or Postgres) — `src/lib/store.ts` is the single

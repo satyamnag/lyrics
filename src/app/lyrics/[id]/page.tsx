@@ -7,7 +7,7 @@ import { DeleteLyricButton } from "@/components/delete-lyric-button";
 import { HistoryPanel } from "@/components/history-panel";
 import { LyricColumns } from "@/components/lyric-columns";
 import { ReadOnlyNotice } from "@/components/read-only-notice";
-import { readOnlyReason } from "@/lib/config";
+import { canonicalSiteUrl, readOnlyReason } from "@/lib/config";
 import { getHistoryFor, getLyricView } from "@/lib/data";
 import { formatDateMedium, formatTimestamp, parseIsoDate } from "@/lib/dates";
 import { entryCharCount, variantIsMeaningful } from "@/lib/text";
@@ -35,6 +35,7 @@ async function LyricScreen({ params }: { params: Params }) {
   const monthHref = parts ? `/?y=${parts.year}&m=${parts.month}` : "/";
   const lines = entry.rows.filter((row) => row.length > 0).length;
   const readOnly = readOnlyReason();
+  const canonicalUrl = canonicalSiteUrl();
 
   return (
     <article className="space-y-4">
@@ -94,7 +95,7 @@ async function LyricScreen({ params }: { params: Params }) {
         )}
       </div>
 
-      <ReadOnlyNotice reason={readOnly} />
+      <ReadOnlyNotice reason={readOnly} canonicalUrl={canonicalUrl} />
 
       {entry.dateNote ? (
         <p className="rounded-lg border border-[#e0c48c] bg-[#fdf3dd] px-3 py-2 text-sm text-[#7a5410]">

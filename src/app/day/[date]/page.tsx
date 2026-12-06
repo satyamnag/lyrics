@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { CopyPanel } from "@/components/copy-panel";
 import { LyricTable } from "@/components/lyric-table";
 import { ReadOnlyChip, ReadOnlyNotice } from "@/components/read-only-notice";
-import { readOnlyReason } from "@/lib/config";
+import { canonicalSiteUrl, readOnlyReason } from "@/lib/config";
 import { getDayView } from "@/lib/data";
 import { formatDateMedium, isIsoDate, parseIsoDate, toIsoDate } from "@/lib/dates";
 import { variantIsMeaningful } from "@/lib/text";
@@ -32,6 +32,7 @@ async function DayScreen({ params }: { params: Params }) {
   const monthHref = parts ? `/?y=${parts.year}&m=${parts.month}` : "/";
   const monthLabel = parts ? `${parts.year}-${String(parts.month).padStart(2, "0")}` : "";
   const readOnly = readOnlyReason();
+  const canonicalUrl = canonicalSiteUrl();
 
   return (
     <div className="space-y-4">
@@ -78,7 +79,7 @@ async function DayScreen({ params }: { params: Params }) {
         </div>
       </header>
 
-      <ReadOnlyNotice reason={readOnly} />
+      <ReadOnlyNotice reason={readOnly} canonicalUrl={canonicalUrl} />
 
       {view.entries.length === 0 ? (
         <section className="surface p-8 text-center">
