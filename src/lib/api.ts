@@ -1,5 +1,7 @@
 /** Small helpers shared by the read/write JSON API routes. */
 
+import { UNDATED_YEAR } from "./dates";
+
 export const NO_STORE = {
   "cache-control": "no-store, max-age=0",
 } as const;
@@ -15,7 +17,10 @@ export function fail(status: number, message: string, extra?: Record<string, unk
 export function parseYear(value: string | null): number | undefined {
   if (!value) return undefined;
   const year = Number(value);
-  return Number.isInteger(year) && year >= 1900 && year <= 2100 ? year : undefined;
+  if (!Number.isInteger(year)) return undefined;
+  // 9999 is the undated collection, so it must be queryable like any other year.
+  if (year === UNDATED_YEAR) return UNDATED_YEAR;
+  return year >= 1900 && year <= 2100 ? year : undefined;
 }
 
 export function parseMonth(value: string | null): number | undefined {
