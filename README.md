@@ -251,6 +251,10 @@ npx vercel deploy --temporary                            # no credentials; claim
 The read-only mode was verified on a production build (`LYRICS_READ_ONLY=1` and `VERCEL=1`):
 every page and every read works, all writes answer `403`, and the archive files are untouched.
 
+A **writable** copy runs on AWS EC2 (Ubuntu 24.04, `lyrics.service` + nginx + daily backups) at
+<http://13.127.173.176/> — that is where lyrics are added and edited; see
+[`docs/deploy-ec2.md`](docs/deploy-ec2.md) for access, updates, backups and teardown.
+
 The Vercel CLI route was **not** completed from this machine. `vercel deploy --temporary`
 (CLI 68.6.0, Next.js 16.5.0) failed three times, always in Vercel's packaging step:
 
