@@ -40,6 +40,10 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# intermediate output of scripts/extract_lyrics.py — regenerate with `npm run extract`.
+# intermediate output of scripts/extract_lyrics.py â€” regenerate with `npm run extract`.
 # The finished archive itself lives in /data and IS committed.
 /.import-bundle/
+
+# Per-deployment version snapshots written by the app while it runs.
+# They belong to the host that made them, not to the repository.
+/data/history/
