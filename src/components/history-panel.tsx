@@ -26,7 +26,15 @@ function describeWhen(item: HistoryItem): string {
   });
 }
 
-export function HistoryPanel({ id, items }: { id: string; items: HistoryItem[] }) {
+export function HistoryPanel({
+  id,
+  items,
+  readOnly = false,
+}: {
+  id: string;
+  items: HistoryItem[];
+  readOnly?: boolean;
+}) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -62,14 +70,16 @@ export function HistoryPanel({ id, items }: { id: string; items: HistoryItem[] }
             <span className="font-medium text-ink">{describeWhen(item)}</span>
             <span className="chip">{REASON_LABEL[item.reason] ?? item.reason}</span>
             <span className="text-xs text-ink-faint">version {item.rev}</span>
-            <button
-              type="button"
-              className="btn btn-sm ml-auto"
-              onClick={() => restore(item.stamp)}
-              disabled={pending}
-            >
-              {busyStamp === item.stamp ? "Restoring…" : "Restore this version"}
-            </button>
+            {readOnly ? null : (
+              <button
+                type="button"
+                className="btn btn-sm ml-auto"
+                onClick={() => restore(item.stamp)}
+                disabled={pending}
+              >
+                {busyStamp === item.stamp ? "Restoring…" : "Restore this version"}
+              </button>
+            )}
           </li>
         ))}
       </ul>

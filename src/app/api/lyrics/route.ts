@@ -3,6 +3,7 @@ import { connection } from "next/server";
 
 import { fail, json, parseDay, parseLimit, parseMonth, parseYear, readJsonObject } from "@/lib/api";
 import { LOCKED_MESSAGE, canEdit } from "@/lib/auth";
+import { READ_ONLY_MESSAGE, isReadOnly } from "@/lib/config";
 import * as store from "@/lib/store";
 import { entryText } from "@/lib/text";
 import { validateDraft } from "@/lib/validate";
@@ -78,6 +79,7 @@ export async function GET(request: Request) {
 
 /** POST /api/lyrics — add a lyric. Body: { date, title?, titleEn?, variant?, rows } */
 export async function POST(request: Request) {
+  if (isReadOnly()) return fail(403, READ_ONLY_MESSAGE);
   if (!(await canEdit())) return fail(401, LOCKED_MESSAGE);
 
   const body = await readJsonObject(request);

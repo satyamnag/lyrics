@@ -4,6 +4,8 @@ import { Suspense } from "react";
 
 import { CopyPanel } from "@/components/copy-panel";
 import { LyricTable } from "@/components/lyric-table";
+import { ReadOnlyChip, ReadOnlyNotice } from "@/components/read-only-notice";
+import { readOnlyReason } from "@/lib/config";
 import { getDayView } from "@/lib/data";
 import { formatDateMedium, isIsoDate, parseIsoDate, toIsoDate } from "@/lib/dates";
 import { variantIsMeaningful } from "@/lib/text";
@@ -29,6 +31,7 @@ async function DayScreen({ params }: { params: Params }) {
   const parts = parseIsoDate(date);
   const monthHref = parts ? `/?y=${parts.year}&m=${parts.month}` : "/";
   const monthLabel = parts ? `${parts.year}-${String(parts.month).padStart(2, "0")}` : "";
+  const readOnly = readOnlyReason();
 
   return (
     <div className="space-y-4">
@@ -66,11 +69,16 @@ async function DayScreen({ params }: { params: Params }) {
               {view.nextDate} →
             </Link>
           ) : null}
-          <Link href={`/new?date=${date}`} className="btn btn-primary btn-sm">
-            + Add a lyric
-          </Link>
+          {readOnly ? <ReadOnlyChip reason={readOnly} /> : null}
+          {readOnly ? null : (
+            <Link href={`/new?date=${date}`} className="btn btn-primary btn-sm">
+              + Add a lyric
+            </Link>
+          )}
         </div>
       </header>
+
+      <ReadOnlyNotice reason={readOnly} />
 
       {view.entries.length === 0 ? (
         <section className="surface p-8 text-center">
@@ -80,9 +88,11 @@ async function DayScreen({ params }: { params: Params }) {
             the nearest day that has something.
           </p>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
-            <Link href={`/new?date=${date}`} className="btn btn-primary">
-              Add a lyric for {date}
-            </Link>
+            {readOnly ? null : (
+              <Link href={`/new?date=${date}`} className="btn btn-primary">
+                Add a lyric for {date}
+              </Link>
+            )}
             {view.previousDate ? (
               <Link href={`/day/${view.previousDate}`} className="btn">
                 Previous: {view.previousDate}
@@ -115,9 +125,11 @@ async function DayScreen({ params }: { params: Params }) {
                 <div className="flex flex-wrap items-center gap-1.5">
                   {entry.datePrecision !== "day" ? <span className="chip chip-warn">date uncertain</span> : null}
                   {entry.origin === "user" ? <span className="chip">added here</span> : null}
-                  <Link href={`/lyrics/${entry.id}/edit`} className="btn btn-sm">
-                    Edit
-                  </Link>
+                  {readOnly ? null : (
+                    <Link href={`/lyrics/${entry.id}/edit`} className="btn btn-sm">
+                      Edit
+                    </Link>
+                  )}
                   <Link href={`/lyrics/${entry.id}`} className="btn btn-sm btn-ghost">
                     Open
                   </Link>

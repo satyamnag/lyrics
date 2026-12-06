@@ -199,8 +199,8 @@ Cells must be strings or numbers. A blank title is filled in from the first real
 ## Deployment notes
 
 The app needs a **long-running Node server with a writable disk** (a VPS, a Raspberry Pi, Docker,
-Fly.io, Railway, a home server…). It is not a fit for immutable serverless hosting, because edits
-are written to `data/`. Run one process per data directory.
+Fly.io, Railway, a home server…), because edits are written to `data/`. Run one process per data
+directory.
 
 ```bash
 npm run build
@@ -213,11 +213,38 @@ Useful knobs:
 | --- | --- |
 | `LYRICS_DATA_DIR` | read/write the archive from another folder (default `./data`) |
 | `LYRICS_EDIT_TOKEN` | require this key before any write (default: open editing) |
+| `LYRICS_READ_ONLY` | `1` disables every write; `0` forces writes on; unset = auto (see below) |
 | `PORT` | port for `next start` |
 
 If you outgrow flat files, the only file to replace is `src/lib/store.ts`: it exposes
 `readYear`, `listAllEntries`, `getEntry`, `createEntry`, `updateEntry`, `deleteEntry`,
 `listHistory` and `restoreHistory`, and everything else goes through it.
+
+### On Vercel (read-only)
+
+Vercel Functions have a read-only filesystem apart from `/tmp`, and `/tmp` belongs to a single
+instance and disappears when it stops — so an archive stored as files cannot be persisted there
+([Filesystem support](https://vercel.com/docs/functions/runtimes#file-system-support)). Instead of
+letting a save fail with `EROFS`, the app detects Vercel's documented `VERCEL=1` system variable and
+switches itself to **read-only**:
+
+- calendar, day view, lyric view, copy, download, search, archive and the read API all work;
+- `POST`/`PATCH`/`DELETE` answer `403` with an explanation, and the UI hides Add/Edit/Delete.
+
+`outputFileTracingIncludes` in `next.config.ts` ships `data/**/*.json` with the functions, so the
+reads are reliable on a serverless host as well.
+
+If you need editing on Vercel, the storage layer has to move to durable storage (for example
+[Vercel Blob](https://vercel.com/docs/vercel-blob) or Postgres) — `src/lib/store.ts` is the single
+seam for that change. The alternative, with no code change at all, is to host the app where a disk
+exists and keep Vercel for a read-only mirror.
+
+Deploying from the CLI:
+
+```bash
+npx vercel deploy --prod --yes --token "$VERCEL_TOKEN"   # needs an access token
+npx vercel deploy --temporary                            # no credentials; claim the URL to keep it
+```
 
 ---
 

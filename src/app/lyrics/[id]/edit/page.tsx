@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { LyricEditor } from "@/components/lyric-editor";
+import { isReadOnly } from "@/lib/config";
 import { getLyricView } from "@/lib/data";
 import { formatDateMedium } from "@/lib/dates";
 import type { LyricDraft } from "@/lib/types";
@@ -25,6 +26,10 @@ async function EditScreen({ params }: { params: Params }) {
   if (!view) notFound();
 
   const { entry } = view;
+  // A read-only deployment explains itself on the lyric page instead of opening
+  // an editor that could not save.
+  if (isReadOnly()) redirect(`/lyrics/${entry.id}`);
+
   const initial: LyricDraft = {
     date: entry.date,
     title: entry.title,

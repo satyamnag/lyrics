@@ -3,6 +3,7 @@ import { Suspense } from "react";
 
 import { UnlockForm } from "@/components/unlock-form";
 import { canEdit, editingIsProtected } from "@/lib/auth";
+import { readOnlyReason } from "@/lib/config";
 import { getArchiveView } from "@/lib/data";
 import { formatDateLong } from "@/lib/dates";
 
@@ -24,6 +25,7 @@ async function AboutScreen() {
   const view = await getArchiveView();
   const protectedEditing = editingIsProtected();
   const unlocked = await canEdit();
+  const readOnly = readOnlyReason();
 
   return (
     <div className="space-y-5">
@@ -80,10 +82,19 @@ async function AboutScreen() {
           <code className="rounded bg-parchment-deep px-1.5 py-0.5 text-xs">.txt</code> file.
         </p>
         <p>
-          Editing is {protectedEditing ? "protected by an edit key" : "open to anyone with the link"}. Every save
-          keeps a snapshot first, so the “Version history” section on a lyric can put an earlier version back.
+          {readOnly ? (
+            <>
+              <strong className="text-ink">This deployment is read-only.</strong> {readOnly} You can browse, search
+              and copy everything, but not add or edit lyrics here.
+            </>
+          ) : (
+            <>
+              Editing is {protectedEditing ? "protected by an edit key" : "open to anyone with the link"}. Every save
+              keeps a snapshot first, so the “Version history” section on a lyric can put an earlier version back.
+            </>
+          )}
         </p>
-        {protectedEditing ? (
+        {protectedEditing && !readOnly ? (
           <div className="pt-1">
             <UnlockForm unlocked={unlocked} />
           </div>

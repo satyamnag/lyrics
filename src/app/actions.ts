@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { refresh, revalidatePath } from "next/cache";
 
 import { EDIT_COOKIE, LOCKED_MESSAGE, canEdit, keyMatches, requestIsHttps } from "@/lib/auth";
+import { READ_ONLY_MESSAGE, isReadOnly } from "@/lib/config";
 import * as store from "@/lib/store";
 import type { ActionResult, LyricDraft } from "@/lib/types";
 import { validateDraft } from "@/lib/validate";
@@ -31,6 +32,7 @@ function invalidate(date: string, id: string, extraId?: string): void {
 
 /** Add a new lyric on a given date. */
 export async function createLyric(input: LyricDraft): Promise<ActionResult> {
+  if (isReadOnly()) return { ok: false, error: READ_ONLY_MESSAGE };
   if (!(await canEdit())) return { ok: false, error: LOCKED_MESSAGE };
 
   const validated = validateDraft(input);
@@ -51,6 +53,7 @@ export async function updateLyric(
   input: LyricDraft,
   expectedRev?: number,
 ): Promise<ActionResult> {
+  if (isReadOnly()) return { ok: false, error: READ_ONLY_MESSAGE };
   if (!(await canEdit())) return { ok: false, error: LOCKED_MESSAGE };
   if (typeof id !== "string" || id.length === 0) return { ok: false, error: "Missing lyric id." };
 
@@ -68,6 +71,7 @@ export async function updateLyric(
 
 /** Remove a lyric. A snapshot stays in data/history so it can be restored. */
 export async function deleteLyric(id: string): Promise<ActionResult> {
+  if (isReadOnly()) return { ok: false, error: READ_ONLY_MESSAGE };
   if (!(await canEdit())) return { ok: false, error: LOCKED_MESSAGE };
   try {
     const existing = await store.getEntry(id);
@@ -82,6 +86,7 @@ export async function deleteLyric(id: string): Promise<ActionResult> {
 
 /** Undo: restore a snapshot from the history of a lyric. */
 export async function restoreLyricVersion(id: string, stamp: string): Promise<ActionResult> {
+  if (isReadOnly()) return { ok: false, error: READ_ONLY_MESSAGE };
   if (!(await canEdit())) return { ok: false, error: LOCKED_MESSAGE };
   try {
     const entry = await store.restoreHistory(id, stamp);

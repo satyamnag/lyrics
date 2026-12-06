@@ -3,6 +3,7 @@ import { connection } from "next/server";
 
 import { fail, json, readJsonObject } from "@/lib/api";
 import { LOCKED_MESSAGE, canEdit } from "@/lib/auth";
+import { READ_ONLY_MESSAGE, isReadOnly } from "@/lib/config";
 import * as store from "@/lib/store";
 import { entryText } from "@/lib/text";
 import { validateDraft } from "@/lib/validate";
@@ -20,6 +21,7 @@ export async function GET(_request: Request, context: Context) {
 
 /** PATCH /api/lyrics/[id] — full replacement of the editable fields. */
 export async function PATCH(request: Request, context: Context) {
+  if (isReadOnly()) return fail(403, READ_ONLY_MESSAGE);
   if (!(await canEdit())) return fail(401, LOCKED_MESSAGE);
 
   const { id } = await context.params;
@@ -47,6 +49,7 @@ export async function PATCH(request: Request, context: Context) {
 
 /** DELETE /api/lyrics/[id] — a snapshot is kept in data/history. */
 export async function DELETE(_request: Request, context: Context) {
+  if (isReadOnly()) return fail(403, READ_ONLY_MESSAGE);
   if (!(await canEdit())) return fail(401, LOCKED_MESSAGE);
 
   const { id } = await context.params;

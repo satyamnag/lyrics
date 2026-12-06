@@ -6,6 +6,8 @@ import { CopyPanel } from "@/components/copy-panel";
 import { DeleteLyricButton } from "@/components/delete-lyric-button";
 import { HistoryPanel } from "@/components/history-panel";
 import { LyricColumns } from "@/components/lyric-columns";
+import { ReadOnlyNotice } from "@/components/read-only-notice";
+import { readOnlyReason } from "@/lib/config";
 import { getHistoryFor, getLyricView } from "@/lib/data";
 import { formatDateMedium, formatTimestamp, parseIsoDate } from "@/lib/dates";
 import { entryCharCount, variantIsMeaningful } from "@/lib/text";
@@ -32,6 +34,7 @@ async function LyricScreen({ params }: { params: Params }) {
   const parts = parseIsoDate(entry.date);
   const monthHref = parts ? `/?y=${parts.year}&m=${parts.month}` : "/";
   const lines = entry.rows.filter((row) => row.length > 0).length;
+  const readOnly = readOnlyReason();
 
   return (
     <article className="space-y-4">
@@ -69,19 +72,29 @@ async function LyricScreen({ params }: { params: Params }) {
       </header>
 
       <div className="flex flex-wrap items-center gap-2">
-        <Link href={`/lyrics/${entry.id}/edit`} className="btn btn-primary btn-sm">
-          Edit lyric
-        </Link>
-        <Link href={`/new?date=${entry.date}`} className="btn btn-sm">
-          + Add another on this date
-        </Link>
+        {readOnly ? null : (
+          <>
+            <Link href={`/lyrics/${entry.id}/edit`} className="btn btn-primary btn-sm">
+              Edit lyric
+            </Link>
+            <Link href={`/new?date=${entry.date}`} className="btn btn-sm">
+              + Add another on this date
+            </Link>
+          </>
+        )}
         <Link href={`/day/${entry.date}`} className="btn btn-ghost btn-sm">
           Everything from {entry.date}
         </Link>
-        <div className="ml-auto">
-          <DeleteLyricButton id={entry.id} date={entry.date} label={entry.title || entry.id} />
-        </div>
+        {readOnly ? (
+          <span className="chip chip-warn">read-only deployment</span>
+        ) : (
+          <div className="ml-auto">
+            <DeleteLyricButton id={entry.id} date={entry.date} label={entry.title || entry.id} />
+          </div>
+        )}
       </div>
+
+      <ReadOnlyNotice reason={readOnly} />
 
       {entry.dateNote ? (
         <p className="rounded-lg border border-[#e0c48c] bg-[#fdf3dd] px-3 py-2 text-sm text-[#7a5410]">
@@ -187,7 +200,7 @@ async function LyricScreen({ params }: { params: Params }) {
           Version history ({history.length}) — restore an earlier version
         </summary>
         <div className="mt-3">
-          <HistoryPanel id={entry.id} items={history} />
+          <HistoryPanel id={entry.id} items={history} readOnly={Boolean(readOnly)} />
         </div>
       </details>
 
