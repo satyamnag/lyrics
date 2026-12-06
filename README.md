@@ -16,6 +16,16 @@ Stack: Next.js 16 (App Router, Cache Components, partial prerendering), React 19
 Tailwind CSS v4. No database — the archive is plain JSON files in `data/`, so it can be read,
 diffed and backed up by hand.
 
+## Live
+
+| | |
+| --- | --- |
+| **http://13.204.171.148/** | The archive itself — AWS EC2, writable, backed up daily. **This is the address to use and share.** Adding, editing and deleting lyrics works here (an edit key is required). |
+| Vercel deployment | A read-only mirror built from this repository, kept for an always-available copy of the last publish. |
+
+Editing on the EC2 copy needs its edit key; see [`docs/deploy-ec2.md`](docs/deploy-ec2.md) for
+access, the update procedure, backups and teardown.
+
 ## Screens
 
 | Calendar | Lyric |
@@ -256,7 +266,7 @@ The read-only mode was verified on a production build (`LYRICS_READ_ONLY=1` and 
 every page and every read works, all writes answer `403`, and the archive files are untouched.
 
 A **writable** copy runs on AWS EC2 (Ubuntu 24.04, `lyrics.service` + nginx + daily backups) at
-<http://13.127.173.176/> — that is where lyrics are added and edited; see
+<http://13.204.171.148/> — that is where lyrics are added and edited; see
 [`docs/deploy-ec2.md`](docs/deploy-ec2.md) for access, updates, backups and teardown.
 
 The Vercel CLI route was **not** completed from this machine. `vercel deploy --temporary`

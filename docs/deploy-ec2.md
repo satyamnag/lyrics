@@ -7,32 +7,30 @@ editing and deleting lyrics all work, with version history and daily backups.
 | | |
 | --- | --- |
 | Instance | `i-06f4fc607771e6cce` · `t3.small` · `ap-south-1a` · Ubuntu 24.04 LTS · 24 GB gp3 (encrypted) |
-| Public URL | **http://13.127.173.176/** |
+| Public URL | **http://13.204.171.148/** |
+| Elastic IP | `eipalloc-06e62884a2406d5b8` → `13.204.171.148` (`eipassoc-0e57a2abc467bdedf`), tagged `project=lyrics-archive` |
 | Security group | `sg-0478ddf26ed794bea` — SSH from one address, HTTP from anywhere; the app port is never public |
-| SSH | `ssh -i <path to lyrics-key.pem> ubuntu@13.127.173.176` |
+| SSH | `ssh -i <path to lyrics-key.pem> ubuntu@13.204.171.148` |
 | All resources carry the tag | `project = lyrics-archive` |
 
-> The instance has **no Elastic IP**, so stopping and starting it changes the public address.
-> To keep a stable address, allocate an Elastic IP in the EC2 console and associate it with the
-> instance (the deploy credentials could not do this: they were granted create-only permissions
-> and no address permissions).
->
-> After associating the Elastic IP: update the address here and in `README.md`, and set
-> `LYRICS_CANONICAL_URL` on the Vercel project so the read-only mirror points at this host.
+The address is a **stable Elastic IP**, so stopping and starting the instance no longer changes it.
+It was allocated in `ap-south-1`, tagged `project=lyrics-archive` (the tag the release policy
+requires) and associated with this instance; the security group is attached to the instance, so
+nothing else needed changing.
 
-## Making this the canonical address
+## This is the canonical address
 
-1. **EC2 → Elastic IPs → Allocate Elastic IP address** (ap-south-1), then **Actions → Associate**
-   with `i-06f4fc607771e6cce`. The instance keeps running; only its public address changes.
-2. Point everything at the new address:
-   - `LYRICS_CANONICAL_URL` on Vercel (Project → Settings → Environment Variables) → every page of
-     the mirror then links here, and redeploy the mirror.
-   - the repository homepage (`gh repo edit satyamnag/lyrics --homepage <url>`).
-   - the address in `README.md` and in this file.
-3. Verify: `curl -s -o /dev/null -w '%{http_code}' http://<elastic-ip>/api/years` → `200`.
+- **Repository homepage** → `http://13.204.171.148/` (`gh repo edit satyamnag/lyrics --homepage …`),
+  so the GitHub project links straight to the archive.
+- **README / this file** → carry the same address.
+- **Vercel mirror** → set `LYRICS_CANONICAL_URL=http://13.204.171.148/` in the project's
+  environment variables and redeploy; every page of the mirror then links here, and the mirror's
+  read-only notice says where editing works.
+- **Health check** → `curl -s -o /dev/null -w '%{http_code}' http://13.204.171.148/api/years` → `200`.
 
-Elastic IPs are billed as public IPv4 addresses whether or not they are attached, so keep exactly
-one and associate it.
+An Elastic IP is billed as a public IPv4 address whether or not it is attached, so keep exactly one
+per host. The account has one other Elastic IP attached to a different instance; it belongs to that
+instance and must not be reused.
 
 ## What is installed
 
@@ -54,7 +52,7 @@ Editing is protected by an edit key, because the site is on the public internet.
 locally in `.lyrics-edit-token.txt` (outside this repository) and on the server only in
 `/etc/lyrics/env`.
 
-1. Open `http://13.127.173.176/about` → **Edit key** → paste it → *Unlock editing* (30-day cookie).
+1. Open `http://13.204.171.148/about` → **Edit key** → paste it → *Unlock editing* (30-day cookie).
 2. Then *Add lyric* / *Edit lyric* / *Delete* work; every save writes to `data/` and snapshots the
    previous version, restorable from the lyric page's **Version history**.
 
@@ -93,7 +91,7 @@ sudo systemctl restart lyrics
 To copy the whole archive to another machine:
 
 ```bash
-ssh -i lyrics-key.pem ubuntu@13.127.173.176 'sudo tar -C /opt/lyrics -czf - data' > archive-backup.tar.gz
+ssh -i lyrics-key.pem ubuntu@13.204.171.148 'sudo tar -C /opt/lyrics -czf - data' > archive-backup.tar.gz
 ```
 
 ## Logs
