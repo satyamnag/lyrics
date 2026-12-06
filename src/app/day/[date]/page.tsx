@@ -8,6 +8,7 @@ import { ReadOnlyChip, ReadOnlyNotice } from "@/components/read-only-notice";
 import { canonicalSiteUrl, readOnlyReason } from "@/lib/config";
 import { getDayView } from "@/lib/data";
 import { dateLabel, formatDateMedium, isIsoDate, parseIsoDate, toIsoDate, UNDATED_YEAR } from "@/lib/dates";
+import { entryFigures, figureLabel } from "@/lib/figures";
 import { variantIsMeaningful } from "@/lib/text";
 
 type Params = Promise<{ date: string }>;
@@ -130,8 +131,22 @@ async function DayScreen({ params }: { params: Params }) {
                     </Link>
                   </h2>
                   {entry.titleEn ? <p className="mt-0.5 text-sm text-ink-soft">{entry.titleEn}</p> : null}
+                  {entryFigures(entry).length > 1 ? (
+                    <p className="mt-0.5 text-[0.6875rem] text-ink-faint">
+                      also mentions{" "}
+                      {entryFigures(entry)
+                        .filter((id) => id !== entry.figuresPrimary)
+                        .map((id) => figureLabel(id))
+                        .join(", ")}
+                    </p>
+                  ) : null}
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5">
+                  {entry.figuresPrimary ? (
+                    <Link href={`/figures/${entry.figuresPrimary}`} className="chip">
+                      {figureLabel(entry.figuresPrimary)}
+                    </Link>
+                  ) : null}
                   {entry.datePrecision !== "day" ? <span className="chip chip-warn">date uncertain</span> : null}
                   {entry.origin === "user" ? <span className="chip">added here</span> : null}
                   {readOnly ? null : (

@@ -109,6 +109,14 @@ function normalizeEntry(raw: unknown, fallbackYear: number): LyricRecord | null 
         ? { images: Number((value.attachments as Record<string, unknown>).images ?? 0) }
         : undefined,
     alsoIn: Array.isArray(value.alsoIn) ? (value.alsoIn as unknown[]).map(String) : undefined,
+    // Deity/figure classification: preserved verbatim so an edit never drops it.
+    figures: Array.isArray(value.figures) ? (value.figures as unknown[]).map(String) : undefined,
+    figuresPrimary: typeof value.figuresPrimary === "string" ? value.figuresPrimary : undefined,
+    figuresConfidence: typeof value.figuresConfidence === "number" ? value.figuresConfidence : undefined,
+    figuresEvidence: typeof value.figuresEvidence === "string" ? value.figuresEvidence : undefined,
+    figuresModel: typeof value.figuresModel === "string" ? value.figuresModel : undefined,
+    figuresAt: typeof value.figuresAt === "string" ? value.figuresAt : undefined,
+    figuresNote: typeof value.figuresNote === "string" ? value.figuresNote : undefined,
     createdAt: typeof value.createdAt === "string" ? value.createdAt : new Date(0).toISOString(),
     updatedAt: typeof value.updatedAt === "string" ? value.updatedAt : new Date(0).toISOString(),
     rev: typeof value.rev === "number" && value.rev > 0 ? value.rev : 1,

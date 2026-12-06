@@ -10,6 +10,7 @@ and lets anyone browse a calendar, read a lyric, copy it, edit it, and add new l
 - **Editor** — add or change a lyric row by row, with a live preview and a paragraph-break row
 - **Search** — case-insensitive search across Telugu, transliteration and English
 - **Archive** — year and month index with counts
+- **Figures** — every lyric classified by the deity, saint, person or theme it is about, filterable
 - **JSON API** — read (and write) the whole archive programmatically
 
 Stack: Next.js 16 (App Router, Cache Components, partial prerendering), React 19, TypeScript,
@@ -210,6 +211,35 @@ Validation limits: 800 rows, 12 columns, 20,000 characters per cell, 400,000 per
 Cells must be strings or numbers. A blank title is filled in from the first real line.
 
 ---
+
+## Deities & figures
+
+Every lyric is classified by the deity, saint, person or theme it is really about. The model reads the
+whole lyric — Telugu, transliteration and English — and may only answer with an id from
+src/lib/figures.json, so the filter never fills up with invented spellings.
+
+- **/figures** lists every subject with how many lyrics have it as their *main subject* and, as
+  +N, how many further lyrics merely mention it.
+- **/figures/<id>** shows those lyrics; mentions are kept in a separate collapsed list, so a
+  Vaishnava song that names Rama in a refrain does not pollute the Rama page.
+- The lyric page shows the subject as a chip, plus the confidence and the exact line the answer was
+  based on.
+- The API accepts ?figure=<id> and ?mode=any (/api/lyrics), and /api/figures returns the
+  index.
+
+Re-running it (needs OPENAI_API_KEY):
+
+`ash
+npm run figures:classify -- --concurrency 8        # classify new lyrics only (resumable)
+npm run figures:classify -- --verify-below 0.9 --model gpt-5.4-mini   # second opinion on unsure ones
+npm run figures:apply                              # merge the cache into data/lyrics
+`
+
+The cache in .figures-cache/raw.jsonl is append-only and resumable; igures:apply is idempotent
+and only ever adds the igures* fields, so dates, rows, ids and history are untouched. It is a
+best-effort reading, not a verdict: confidence 0.9+ covers 95% of the archive and the quoted
+evidence makes a wrong answer obvious at a glance.
+
 
 ## Deployment notes
 

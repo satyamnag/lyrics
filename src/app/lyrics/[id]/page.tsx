@@ -10,6 +10,7 @@ import { ReadOnlyNotice } from "@/components/read-only-notice";
 import { canonicalSiteUrl, readOnlyReason } from "@/lib/config";
 import { getHistoryFor, getLyricView } from "@/lib/data";
 import { entryDateLabel, formatTimestamp, parseIsoDate } from "@/lib/dates";
+import { entryFigures, figureLabel } from "@/lib/figures";
 import { entryCharCount, variantIsMeaningful } from "@/lib/text";
 
 type Params = Promise<{ id: string }>;
@@ -35,6 +36,7 @@ async function LyricScreen({ params }: { params: Params }) {
   const monthHref = parts ? `/?y=${parts.year}&m=${parts.month}` : "/";
   const lines = entry.rows.filter((row) => row.length > 0).length;
   const readOnly = readOnlyReason();
+  const figures = entryFigures(entry);
   const canonicalUrl = canonicalSiteUrl();
 
   return (
@@ -70,6 +72,23 @@ async function LyricScreen({ params }: { params: Params }) {
           {entry.title || "(untitled lyric)"}
         </h1>
         {entry.titleEn ? <p className="text-base text-ink-soft">{entry.titleEn}</p> : null}
+
+        {figures.length > 0 ? (
+          <div className="flex flex-wrap items-center gap-1.5 pt-1">
+            <span className="text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-ink-faint">
+              Subject
+            </span>
+            {figures.map((id) => (
+              <Link
+                key={id}
+                href={`/figures/${id}`}
+                className={id === entry.figuresPrimary ? "chip chip-solid" : "chip hover:border-gold"}
+              >
+                {figureLabel(id)}
+              </Link>
+            ))}
+          </div>
+        ) : null}
       </header>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -163,6 +182,30 @@ async function LyricScreen({ params }: { params: Params }) {
                 {entry.attachments.images} decorative image
                 {entry.attachments.images === 1 ? "" : "s"} were embedded in the original sheet and are not copied
                 into this archive.
+              </dd>
+            </>
+          ) : null}
+
+          {figures.length > 0 ? (
+            <>
+              <dt className="text-ink-faint">Classified</dt>
+              <dd className="text-ink">
+                <span className="telugu">{figureLabel(entry.figuresPrimary ?? figures[0])}</span> as the main
+                subject
+                {typeof entry.figuresConfidence === "number"
+                  ? ` · confidence ${Math.round(entry.figuresConfidence * 100)}%`
+                  : ""}
+                {entry.figuresModel ? (
+                  <span className="text-ink-faint"> · by {entry.figuresModel}</span>
+                ) : null}
+                {entry.figuresEvidence ? (
+                  <span className="mt-1 block text-xs italic text-ink-faint telugu">
+                    “{entry.figuresEvidence}”
+                  </span>
+                ) : null}
+                {entry.figuresNote ? (
+                  <span className="mt-1 block text-xs text-ink-faint">{entry.figuresNote}</span>
+                ) : null}
               </dd>
             </>
           ) : null}

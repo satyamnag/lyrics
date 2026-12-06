@@ -6,6 +6,7 @@ import { LOCKED_MESSAGE, canEdit } from "@/lib/auth";
 import { READ_ONLY_MESSAGE, isReadOnly } from "@/lib/config";
 import * as store from "@/lib/store";
 import { entryText } from "@/lib/text";
+import { entryFigures, figureFromSlug } from "@/lib/figures";
 import { validateDraft } from "@/lib/validate";
 
 /** Fields returned by the list endpoint (rows only with `full=1`). */
@@ -26,6 +27,9 @@ const PUBLIC_FIELDS = [
   "source",
   "attachments",
   "alsoIn",
+  "figures",
+  "figuresPrimary",
+  "figuresConfidence",
   "createdAt",
   "updatedAt",
   "rev",
@@ -38,6 +42,11 @@ export async function GET(request: Request) {
   const year = parseYear(url.searchParams.get("year"));
   const month = parseMonth(url.searchParams.get("month"));
   const day = parseDay(url.searchParams.get("day"));
+  const figureParam = url.searchParams.get("figure");
+  const figure = figureParam ? figureFromSlug(figureParam) : null;
+  // mode=primary (default) means "this figure is the main subject";
+  // mode=any also returns lyrics that only mention it.
+  const figureMode = url.searchParams.get("mode") === "any" ? "any" : "primary";
   const full = url.searchParams.get("full") === "1";
   const withText = url.searchParams.get("text") === "1";
   const limit = parseLimit(url.searchParams.get("limit"), 5000, 20000);
@@ -51,9 +60,18 @@ export async function GET(request: Request) {
     for (const entry of entries) {
       if (month && entry.month !== month) continue;
       if (day && entry.day !== day) continue;
+      if (figureParam) {
+        if (!figure) continue; // unknown figure id: return nothing rather than everything
+        const matches =
+          figureMode === "primary"
+            ? entry.figuresPrimary === figure.id
+            : entryFigures(entry).includes(figure.id);
+        if (!matches) continue;
+      }
 
       const record: Record<string, unknown> = {};
       for (const field of PUBLIC_FIELDS) record[field] = entry[field];
+      if (figure) record.figure = { id: figure.id, label: figure.label, mode: figureMode };
       if (full) record.rows = entry.rows;
       if (withText) record.text = entryText(entry);
       collected.push(record);

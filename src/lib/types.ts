@@ -49,6 +49,17 @@ export interface LyricRecord {
   attachments?: { images: number };
   /** Other workbooks that held an identical copy of this lyric. */
   alsoIn?: string[];
+  /**
+   * Deity / figure classification (added by scripts/apply-figures.mjs).
+   * All optional so nothing depends on it; ids come from src/lib/figures.json.
+   */
+  figures?: string[];
+  figuresPrimary?: string;
+  figuresConfidence?: number;
+  figuresEvidence?: string;
+  figuresModel?: string;
+  figuresAt?: string;
+  figuresNote?: string;
   createdAt: string;
   updatedAt: string;
   /** Bumped on every save; used for optimistic concurrency checks. */

@@ -10,7 +10,9 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "extract": "python scripts/extract_lyrics.py",
-    "import": "node scripts/import-lyrics.mjs"
+    "import": "node scripts/import-lyrics.mjs",
+    "figures:classify": "node scripts/classify-figures.mjs",
+    "figures:apply": "node scripts/apply-figures.mjs"
   },
   "dependencies": {
     "next": "16.5.0",

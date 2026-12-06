@@ -14,7 +14,9 @@ import {
   isIsoDate,
   parseIsoDate,
   todayIso,
+  UNDATED_YEAR,
 } from "./dates";
+import { entryFigures, FIGURES, FIGURE_GROUPS, figureById, figureFromSlug } from "./figures";
 import * as store from "./store";
 import { entryText, isHeaderRow } from "./text";
 import type { LyricRecord } from "./types";
@@ -326,4 +328,132 @@ export async function getHistoryFor(id: string) {
 export async function getYearOptions(): Promise<number[]> {
   await io();
   return store.listYears();
+}
+
+/* -------------------------------------------------------------------------- */
+/* deities & figures                                                          */
+/* -------------------------------------------------------------------------- */
+
+export interface FigureCount {
+  id: string;
+  label: string;
+  group: string;
+  count: number;
+  mentions: number;
+}
+
+export interface FigureIndexGroup {
+  id: string;
+  label: string;
+  description: string;
+  items: FigureCount[];
+}
+
+export interface FigureIndex {
+  total: number;
+  classified: number;
+  primaryTotal: number;
+  figures: FigureCount[];
+  groups: FigureIndexGroup[];
+}
+
+/**
+ * How many lyrics each figure is the *primary* subject of, and how many merely
+ * mention it. Keeping the two apart is what makes the filter trustworthy: a
+ * Vaishnava song that lists Rama and Krishna in a refrain should not show up
+ * under Rama as if Rama were its subject.
+ */
+export async function getFigureIndex(): Promise<FigureIndex> {
+  await io();
+  const all = await store.listAllEntries();
+
+  const primaryCounts = new Map<string, number>();
+  const mentionCounts = new Map<string, number>();
+  for (const entry of all) {
+    const figures = entryFigures(entry);
+    for (const id of figures) {
+      if (entry.figuresPrimary === id) primaryCounts.set(id, (primaryCounts.get(id) ?? 0) + 1);
+      else mentionCounts.set(id, (mentionCounts.get(id) ?? 0) + 1);
+    }
+  }
+
+  const definitions = FIGURES;
+  const figures: FigureCount[] = definitions
+    .map((figure) => ({
+      id: figure.id,
+      label: figure.label,
+      group: figure.group,
+      count: primaryCounts.get(figure.id) ?? 0,
+      mentions: mentionCounts.get(figure.id) ?? 0,
+    }))
+    .filter((figure) => figure.count > 0 || figure.mentions > 0)
+    .sort((a, b) => b.count - a.count || b.mentions - a.mentions || a.label.localeCompare(b.label));
+
+  const groups: FigureIndexGroup[] = FIGURE_GROUPS.map((group) => ({
+    id: group.id,
+    label: group.label,
+    description: group.description,
+    items: figures.filter((figure) => figure.group === group.id),
+  })).filter((group) => group.items.length > 0);
+
+  return {
+    total: all.length,
+    classified: all.filter((entry) => (entry.figures?.length ?? 0) > 0).length,
+    primaryTotal: all.filter((entry) => Boolean(entry.figuresPrimary)).length,
+    figures,
+    groups,
+  };
+}
+
+export interface FigureView {
+  id: string;
+  label: string;
+  group: string;
+  aliases: string[];
+  primaryEntries: LyricRecord[];
+  mentionEntries: LyricRecord[];
+  related: { id: string; label: string; count: number }[];
+}
+
+/** Lyrics whose main subject is this figure, plus the ones that mention it. */
+export async function getFigureView(slug: string): Promise<FigureView | null> {
+  await io();
+  const figure = figureFromSlug(slug);
+  if (!figure) return null;
+
+  const all = await store.listAllEntries();
+  const matches = all
+    .filter((entry) => entryFigures(entry).includes(figure.id))
+    .sort((a, b) => {
+      const aUndated = a.year === UNDATED_YEAR ? 1 : 0;
+      const bUndated = b.year === UNDATED_YEAR ? 1 : 0;
+      if (aUndated !== bUndated) return aUndated - bUndated;
+      if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+      return a.id.localeCompare(b.id);
+    });
+
+  const primaryEntries = matches.filter((entry) => entry.figuresPrimary === figure.id);
+  const mentionEntries = matches.filter((entry) => entry.figuresPrimary !== figure.id);
+
+  const relatedCounts = new Map<string, number>();
+  for (const entry of matches) {
+    for (const id of entryFigures(entry)) {
+      if (id === figure.id) continue;
+      relatedCounts.set(id, (relatedCounts.get(id) ?? 0) + 1);
+    }
+  }
+  const related = Array.from(relatedCounts.entries())
+    .map(([id, count]) => ({ id, label: figureById(id)?.label ?? id, count }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 10);
+
+  return {
+    id: figure.id,
+    label: figure.label,
+    group: figure.group,
+    aliases: figure.aliases ?? [],
+    primaryEntries,
+    mentionEntries,
+    related,
+  };
 }
