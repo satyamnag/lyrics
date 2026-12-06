@@ -183,10 +183,16 @@ export async function listYears(): Promise<number[]> {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
     throw error;
   }
-  const years = new Set<number>(Array.from(yearCache.keys()));
+
+  const years = new Set<number>();
   for (const name of names) {
     const match = YEAR_FILE_RE.exec(name);
     if (match) years.add(Number(match[1]));
+  }
+  // A lookup for a year that has no file (a 404 such as /lyrics/1999-…) leaves
+  // an empty entry in the cache; it must never show up as a year of the archive.
+  for (const [year, cached] of yearCache) {
+    if (cached.file.entries.length > 0) years.add(year);
   }
   return Array.from(years).sort((a, b) => b - a);
 }
