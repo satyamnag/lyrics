@@ -246,6 +246,26 @@ npx vercel deploy --prod --yes --token "$VERCEL_TOKEN"   # needs an access token
 npx vercel deploy --temporary                            # no credentials; claim the URL to keep it
 ```
 
+#### Deployment status
+
+The read-only mode was verified on a production build (`LYRICS_READ_ONLY=1` and `VERCEL=1`):
+every page and every read works, all writes answer `403`, and the archive files are untouched.
+
+The Vercel CLI route was **not** completed from this machine. `vercel deploy --temporary`
+(CLI 68.6.0, Next.js 16.5.0) failed three times, always in Vercel's packaging step:
+
+```
+Error: ENOENT: no such file or directory, stat
+'/vercel/path0/.vercel/output/functions/_global-error.segments/__PAGE__.segment.rsc.func'
+```
+
+That file *is* produced by `vercel build` locally, so the failure is in the upload/packaging path,
+not in the application. A subsequent attempt was refused with *"Temporary deployments aren't
+available for this attempt"*. A normal deployment from the Vercel dashboard (Git integration,
+remote build) takes a different path and has not been tested here — if it reproduces, it is a
+Next 16.5 / Vercel packaging issue to report upstream. Until it is resolved, host the app where a
+disk exists; that setup is fully verified.
+
 ---
 
 ## Project layout
