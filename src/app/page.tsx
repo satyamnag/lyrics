@@ -1,69 +1,145 @@
-import Image from "next/image";
+import Link from "next/link";
+import { Suspense } from "react";
 
-export default function Home() {
+import { CalendarGrid } from "@/components/calendar-grid";
+import { MonthSwitcher } from "@/components/month-switcher";
+import { getCalendarView } from "@/lib/data";
+import { formatDateLong, formatMonthLong } from "@/lib/dates";
+
+export const metadata = {
+  title: "Calendar",
+};
+
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+function numberParam(value: string | string[] | undefined): number | undefined {
+  const raw = Array.isArray(value) ? value[0] : value;
+  if (!raw) return undefined;
+  const parsed = Number(raw);
+  return Number.isFinite(parsed) ? parsed : undefined;
+}
+
+export default function HomePage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+      <Suspense fallback={<CalendarSkeleton />}>
+        <CalendarScreen searchParams={searchParams} />
+      </Suspense>
+    </div>
+  );
+}
+
+async function CalendarScreen({ searchParams }: { searchParams: SearchParams }) {
+  const params = await searchParams;
+  const view = await getCalendarView(numberParam(params.y), numberParam(params.m));
+
+  if (view.years.length === 0) {
+    return (
+      <section className="surface p-8 text-center">
+        <h1 className="display text-2xl">No lyrics yet</h1>
+        <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-ink-soft">
+          The archive is empty. Import the spreadsheets with{" "}
+          <code className="rounded bg-parchment-deep px-1.5 py-0.5 text-xs">npm run import</code>, or add the first
+          lyric by hand.
+        </p>
+        <Link href="/new" className="btn btn-primary mt-5">
+          Add the first lyric
+        </Link>
+      </section>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="eyebrow">Date-wise archive</p>
+          <h1 className="display text-3xl text-ink sm:text-4xl">Lyrics calendar</h1>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 text-sm text-ink-soft">
+          <span className="chip">
+            {view.yearTotal.toLocaleString("en-US")} in {view.year}
+          </span>
+          <span className="chip">{view.monthTotal.toLocaleString("en-US")} in this month</span>
+          <Link href={`/day/${view.today}`} className="btn btn-sm">
+            Today · {formatDateLong(view.today)}
+          </Link>
+        </div>
+      </div>
+
+      <section className="surface p-3 sm:p-5" aria-label="Calendar">
+        <MonthSwitcher
+          year={view.year}
+          month={view.month}
+          years={view.years}
+          monthCounts={view.monthCounts}
+          today={view.today}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+        <hr className="hairline my-4" />
+        <CalendarGrid view={view} />
+        {view.monthTotal === 0 && view.yearTotal > 0 ? (
+          <p className="mt-3 rounded-lg border border-line bg-parchment-deep/50 px-3 py-2 text-xs text-ink-soft">
+            Nothing is archived for {formatMonthLong(view.year, view.month)} yet.{" "}
+            {(() => {
+              const latest = view.monthCounts.reduce(
+                (best, count, index) => (count > 0 ? index + 1 : best),
+                0,
+              );
+              return latest > 0 ? (
+                <Link className="link" href={`/?y=${view.year}&m=${latest}`}>
+                  Jump to {formatMonthLong(view.year, latest)} ({view.monthCounts[latest - 1]} lyrics)
+                </Link>
+              ) : null;
+            })()}
           </p>
+        ) : null}
+        <p className="mt-3 text-xs text-ink-faint">
+          Every day with lyrics is a link. Days marked{" "}
+          <span className="chip chip-warn px-1 py-0 text-[0.625rem]">date?</span> come from tabs that carried no
+          date, so they are shown on the first of their month.
+        </p>
+      </section>
+
+      {view.undated.length > 0 ? (
+        <section className="surface p-4 sm:p-5" aria-labelledby="undated-heading">
+          <h2 id="undated-heading" className="eyebrow mb-1">
+            Without an exact date in {view.year}
+          </h2>
+          <p className="mb-3 text-xs text-ink-faint">
+            These tabs had names like “Sheet1” instead of a day, so the month is known but the day is not.
+          </p>
+          <ul className="grid gap-1.5 sm:grid-cols-2">
+            {view.undated.map((entry) => (
+              <li key={entry.id}>
+                <Link
+                  href={`/lyrics/${entry.id}`}
+                  className="flex items-baseline gap-2 rounded-lg border border-transparent px-2 py-1.5 text-sm transition-colors hover:border-line hover:bg-parchment-deep/60"
+                >
+                  <span className="text-xs tabular-nums text-ink-faint">{entry.date.slice(5)}</span>
+                  <span className="telugu truncate text-ink">{entry.title || "(untitled)"}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+    </div>
+  );
+}
+
+function CalendarSkeleton() {
+  return (
+    <div className="space-y-4" aria-busy="true" aria-live="polite">
+      <div className="h-9 w-64 animate-pulse rounded-lg bg-parchment-deep" />
+      <div className="surface p-4 sm:p-5">
+        <div className="h-8 w-52 animate-pulse rounded-lg bg-parchment-deep" />
+        <div className="mt-4 grid grid-cols-7 gap-1.5">
+          {Array.from({ length: 35 }).map((_, index) => (
+            <div key={index} className="h-20 animate-pulse rounded-lg bg-parchment-deep/70" />
+          ))}
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      </div>
+      <span className="sr-only">Loading the calendar…</span>
     </div>
   );
 }

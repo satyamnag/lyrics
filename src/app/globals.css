@@ -1,26 +1,433 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-telugu: var(--font-noto-telugu), "Noto Sans Telugu", "Gautami", ui-sans-serif, sans-serif;
+  --font-display: var(--font-fraunces), "Iowan Old Style", Georgia, "Times New Roman", serif;
+
+  --color-parchment: #fbf7f0;
+  --color-parchment-deep: #f2e9d9;
+  --color-paper: #fffdfa;
+  --color-ink: #221a15;
+  --color-ink-soft: #57483d;
+  --color-ink-faint: #83705f;
+  --color-line: #e5d7c4;
+  --color-line-strong: #cdb69c;
+  --color-maroon: #7a1f2b;
+  --color-maroon-soft: #a34a52;
+  --color-saffron: #a24f16;
+  --color-gold: #9a7734;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  color-scheme: light;
+}
+
+* {
+  border-color: var(--color-line);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-parchment);
+  background-image:
+    radial-gradient(ellipse 90% 60% at 50% -20%, rgba(154, 119, 52, 0.13), transparent 70%),
+    radial-gradient(ellipse 70% 50% at 100% 0%, rgba(122, 31, 43, 0.07), transparent 65%);
+  background-repeat: no-repeat;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background-color: rgba(162, 79, 22, 0.22);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-saffron);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ------------------------------------------------------------------ pieces */
+
+.surface {
+  background-color: var(--color-paper);
+  border: 1px solid var(--color-line);
+  border-radius: 0.875rem;
+  box-shadow:
+    0 1px 2px rgba(34, 26, 21, 0.04),
+    0 12px 28px -22px rgba(34, 26, 21, 0.35);
+}
+
+.surface-quiet {
+  background-color: color-mix(in srgb, var(--color-parchment-deep) 55%, var(--color-paper));
+  border: 1px solid var(--color-line);
+  border-radius: 0.875rem;
+}
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  font-variation-settings: "SOFT" 0, "WONK" 0;
+}
+
+.telugu {
+  font-family: var(--font-telugu);
+  line-height: 1.75;
+  font-feature-settings: "kern" 1;
+}
+
+.eyebrow {
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--color-ink-faint);
+}
+
+.hairline {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-line-strong), transparent);
+  border: 0;
+}
+
+/* ------------------------------------------------------------------ controls */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border-radius: 0.625rem;
+  border: 1px solid var(--color-line-strong);
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-size: 0.875rem;
+  font-weight: 550;
+  line-height: 1;
+  padding: 0.6rem 0.9rem;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, transform 120ms ease;
+  cursor: pointer;
+  text-align: center;
+}
+
+.btn:hover {
+  background-color: var(--color-parchment-deep);
+  border-color: var(--color-gold);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn[disabled],
+.btn[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-primary {
+  background-color: var(--color-maroon);
+  border-color: var(--color-maroon);
+  color: #fff8f0;
+}
+
+.btn-primary:hover {
+  background-color: #63161f;
+  border-color: #63161f;
+  color: #fff8f0;
+}
+
+.btn-ghost {
+  background-color: transparent;
+  border-color: transparent;
+}
+
+.btn-ghost:hover {
+  background-color: var(--color-parchment-deep);
+  border-color: var(--color-line);
+}
+
+.btn-danger {
+  color: #8c1d1d;
+  border-color: #e3c0bd;
+}
+
+.btn-danger:hover {
+  background-color: #fbeeed;
+  border-color: #c8908b;
+}
+
+.btn-sm {
+  font-size: 0.8125rem;
+  padding: 0.42rem 0.65rem;
+}
+
+.input,
+.textarea,
+.select {
+  width: 100%;
+  border-radius: 0.625rem;
+  border: 1px solid var(--color-line-strong);
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-size: 0.9375rem;
+  padding: 0.55rem 0.7rem;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.input:focus,
+.textarea:focus,
+.select:focus {
+  outline: none;
+  border-color: var(--color-saffron);
+  box-shadow: 0 0 0 3px rgba(162, 79, 22, 0.16);
+}
+
+.textarea {
+  font-family: var(--font-telugu);
+  line-height: 1.7;
+  resize: vertical;
+  min-height: 2.6rem;
+}
+
+.field-label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-ink-faint);
+  margin-bottom: 0.35rem;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-line-strong);
+  background-color: var(--color-parchment);
+  color: var(--color-ink-soft);
+  font-size: 0.75rem;
+  font-weight: 550;
+  padding: 0.2rem 0.55rem;
+  white-space: nowrap;
+}
+
+.chip-warn {
+  border-color: #e0c48c;
+  background-color: #fdf3dd;
+  color: #7a5410;
+}
+
+.chip-solid {
+  background-color: var(--color-maroon);
+  border-color: var(--color-maroon);
+  color: #fff8f0;
+}
+
+.link {
+  color: var(--color-maroon);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--color-maroon) 35%, transparent);
+  text-underline-offset: 3px;
+}
+
+.link:hover {
+  text-decoration-color: currentColor;
+}
+
+/* --------------------------------------------------------------- calendar */
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.375rem;
+}
+
+@media (max-width: 640px) {
+  .cal-grid {
+    gap: 0.25rem;
+  }
+}
+
+.cal-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-height: 5.25rem;
+  padding: 0.4rem 0.45rem;
+  border-radius: 0.6rem;
+  border: 1px solid transparent;
+  background-color: transparent;
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+/* Days that hold lyrics get a quiet tint so the month reads at a glance. */
+.cal-cell[data-empty="false"] {
+  background-color: color-mix(in srgb, var(--color-parchment-deep) 70%, var(--color-paper));
+  border-color: color-mix(in srgb, var(--color-line-strong) 45%, transparent);
+}
+
+.cal-cell[data-empty="false"]:hover {
+  background-color: var(--color-parchment-deep);
+  border-color: var(--color-line-strong);
+}
+
+.cal-cell[data-outside="true"] {
+  opacity: 0.38;
+}
+
+.cal-cell[data-today="true"] {
+  border-color: var(--color-saffron);
+  background-color: rgba(162, 79, 22, 0.07);
+}
+
+.cal-day {
+  font-size: 0.8125rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-soft);
+}
+
+.cal-cell[data-today="true"] .cal-day {
+  color: var(--color-saffron);
+}
+
+.cal-title {
+  font-size: 0.6875rem;
+  line-height: 1.35;
+  color: var(--color-ink-faint);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+}
+
+.cal-count {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  min-width: 1.2rem;
+  height: 1.2rem;
+  padding: 0 0.25rem;
+  border-radius: 999px;
+  background-color: var(--color-maroon);
+  color: #fff8f0;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.2rem;
+  text-align: center;
+}
+
+/* Phone layout: the day number, the tint and a small badge are enough. These
+   overrides use a two-class selector so they cannot be undone by source order. */
+@media (max-width: 640px) {
+  .cal-grid .cal-cell {
+    min-height: 3.2rem;
+    padding: 0.25rem;
+  }
+
+  .cal-grid .cal-title {
+    display: none;
+  }
+
+  .cal-grid .cal-count {
+    top: auto;
+    bottom: 0.2rem;
+    right: 0.2rem;
+    min-width: 0.95rem;
+    height: 0.95rem;
+    font-size: 0.5625rem;
+    line-height: 0.95rem;
+  }
+}
+
+/* ------------------------------------------------------------- lyric table */
+
+.lyric-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.lyric-table td {
+  vertical-align: top;
+  padding: 0.4rem 0.7rem 0.4rem 0;
+  font-family: var(--font-telugu);
+  font-size: 1.0125rem;
+  line-height: 1.8;
+  color: var(--color-ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.lyric-table tr + tr td {
+  border-top: 1px solid color-mix(in srgb, var(--color-line) 60%, transparent);
+}
+
+.lyric-table tr:has(td:empty) + tr td {
+  border-top-color: transparent;
+}
+
+.lyric-table tr.header td {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-gold);
+  padding-top: 0.1rem;
+}
+
+.lyric-table tr.spacer td {
+  border-top: 0;
+  padding: 0;
+  height: 1.1rem;
+}
+
+@media (max-width: 720px) {
+  .lyric-table td {
+    font-size: 0.9375rem;
+    line-height: 1.7;
+  }
+
+  .lyric-table {
+    min-width: 0;
+  }
+}
+
+/* ------------------------------------------------------------------ misc */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
 }

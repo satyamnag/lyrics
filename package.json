@@ -1,12 +1,16 @@
 {
   "name": "lyrics-web",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
+  "description": "A date-wise calendar archive of Telugu lyrics, with copy, edit and add.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "extract": "python scripts/extract_lyrics.py",
+    "import": "node scripts/import-lyrics.mjs"
   },
   "dependencies": {
     "next": "16.5.0",
