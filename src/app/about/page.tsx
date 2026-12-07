@@ -121,6 +121,9 @@ async function AboutScreen() {
         {protectedEditing && !readOnly ? (
           <div className="pt-1">
             <UnlockForm unlocked={unlocked} />
+            <p className="mt-2 text-xs text-ink-faint">
+              This page and <Link className="link" href="/unlock">/unlock</Link> both accept the key.
+            </p>
           </div>
         ) : null}
       </section>

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
 
@@ -434,6 +435,14 @@ export function LyricEditor({ mode, initial, lyricId, rev, backHref, note }: Lyr
             }
           >
             {message.text}
+            {message.kind === "error" && message.text.toLowerCase().includes("locked") ? (
+              <>
+                {" "}
+                <Link className="underline underline-offset-2" href="/unlock">
+                  Unlock editing →
+                </Link>
+              </>
+            ) : null}
           </p>
         ) : null}
       </div>

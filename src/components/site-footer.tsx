@@ -30,6 +30,9 @@ export function SiteFooter() {
           <Link className="link" href="/about">
             About the data
           </Link>
+          <Link className="link" href="/unlock">
+            Unlock editing
+          </Link>
           <a className="link" href="/api/lyrics?year=2026" target="_blank" rel="noreferrer">
             JSON API
           </a>
