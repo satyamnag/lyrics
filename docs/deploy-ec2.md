@@ -46,6 +46,20 @@ instance and must not be reused.
 | ufw | allows 22 and 80 only |
 | unattended-upgrades | daily security patches |
 
+## If SSH stops working
+
+The security group only allows SSH from one address (ssh_cidr at provisioning time). Home and
+mobile connections change address, so this is the usual reason a deploy suddenly times out while the
+site itself still answers on port 80:
+
+`
+ssh: connect to host 13.204.171.148 port 22: Connection timed out
+`
+
+Fix it in the console: **EC2 -> Security Groups -> lyrics-archive-sec-group -> Inbound rules ->
+Edit -> the SSH rule -> Source = My IP -> Save**. (Or add a second rule for a VPN with a fixed
+address, which avoids the problem entirely.) Then re-run the deploy.
+
 ## Editing
 
 Editing is protected by an edit key, because the site is on the public internet. The key is stored
